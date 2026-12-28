@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대시보드</title>
+<style>
+  :root {
+    --ink: #1f2733;
+    --muted: #5b6675;
+    --line: #d8dee6;
+    --accent: #2b5f8a;
+    --navy: #1e2a4a;
+    --bg: #f3f5f9;
+    --card: #ffffff;
+    --soft: #eef0f3;
+  }
+  * { box-sizing: border-box; }
+  html, body { word-break: keep-all; line-break: strict; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Malgun Gothic', '맑은 고딕', system-ui, sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+  .band {
+    background: var(--navy);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    padding: 8px 24px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .brand-name {
+    display: inline-block;
+    margin: 0;
+    font-size: clamp(18px, 2vw, 22px);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+  }
+  .brand-sub {
+    display: inline-block;
+    margin: 0 0 0 6px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    opacity: 0.85;
+    vertical-align: middle;
+  }
+  .page {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 36px 40px 64px;
+    display: flex;
+    gap: 32px;
+    align-items: flex-start;
+  }
+  .sidebar {
+    flex: 0 0 220px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px 0 16px;
+    position: sticky;
+    top: 36px;
+  }
+  .sidebar-title {
+    margin: 0 20px 14px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .sidebar-item {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 12px 20px;
+    border: 1px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--ink);
+    text-align: left;
+    cursor: default;
+  }
+  .sidebar-item + .sidebar-item {
+    border-top: 1px solid var(--line);
+  }
+  .sidebar-item:hover {
+    background: var(--soft);
+    color: var(--navy);
+  }
+  .sidebar-item .arrow {
+    display: inline-block;
+    margin-left: 6px;
+    color: var(--muted);
+  }
+  #btn-review { cursor: pointer; }
+  #btn-dashboard { cursor: pointer; }
+  .band { cursor: pointer; }
+  .main {
+    flex: 1;
+    min-width: 0;
+  }
+  .dashboard-header {
+    margin: 0 0 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .dashboard-header h1 {
+    margin: 0 0 8px;
+    font-size: clamp(26px, 3vw, 36px);
+    line-height: 1.35;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .dashboard-header .subtitle {
+    margin: 0;
+    font-size: 16px;
+    color: var(--muted);
+  }
+  .section {
+    margin: 0 0 28px;
+  }
+  .section-title {
+    margin: 0 0 14px;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--navy);
+  }
+  .section-title .mark {
+    display: inline-block;
+    margin-right: 8px;
+    color: var(--navy);
+    font-weight: 800;
+  }
+  .status-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0 0 28px;
+  }
+  .status-card {
+    margin: 0;
+    padding: 18px 20px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    border-left: 4px solid var(--navy);
+  }
+  .status-card .label {
+    margin: 0 0 6px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .status-card .desc {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+  .status-card .state {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+  .state--progress {
+    color: #7a4b0a;
+    background: #fef3c7;
+  }
+  .state--improving {
+    color: #1e5b3a;
+    background: #e7f6ec;
+  }
+
+  .judge {
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+    font-size: 15px;
+    table-layout: fixed;
+  }
+  .judge th, .judge td {
+    padding: 12px 14px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--line);
+    word-break: keep-all;
+  }
+  .judge thead th {
+    background: var(--soft);
+    font-weight: 700;
+    border-bottom: 1px solid var(--line);
+    padding: 10px 14px;
+  }
+  .judge tbody tr:last-child td { border-bottom: 0; }
+  .judge .review-item { color: var(--ink); font-weight: 700; }
+  .judge .review-status { text-align: center; }
+  .judge .review-note {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .badge {
+    display: inline-block;
+    margin: 0;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    line-height: 1.6;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .badge--plain { color: var(--muted); background: var(--soft); }
+  .badge--ok { color: #1e5b3a; background: #e7f6ec; }
+  .badge--no { color: #9b1c1c; background: #fde8e8; }
+  .badge--check { color: #7a4b0a; background: #fef3c7; }
+
+  .review-flow {
+    margin: 0 0 28px;
+    padding: 20px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .review-flow-title {
+    margin: 0 0 16px;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--navy);
+  }
+  .flow-steps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .flow-step {
+    margin: 0;
+    padding: 16px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  .flow-step .step-label {
+    margin: 0 0 6px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+  .flow-step .step-title {
+    margin: 0 0 10px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .flow-step .step-desc {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  .btn {
+    display: inline-block;
+    margin: 0;
+    padding: 10px 20px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.5;
+    cursor: default;
+  }
+  .btn--primary {
+    background: var(--navy);
+    color: #ffffff;
+  }
+  .btn--ghost {
+    background: transparent;
+    color: var(--navy);
+    border-color: var(--navy);
+  }
+  .file-upload-area {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0 0 18px;
+  }
+  .file-card {
+    margin: 0;
+    padding: 16px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  .file-icon {
+    display: flex;
+    align-items: center;
+    margin: 0 0 10px;
+  }
+  .file-icon svg {
+    width: 40px;
+    height: 40px;
+  }
+  .file-name {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.6;
+    color: var(--ink);
+    word-break: break-all;
+  }
+
+  .file-card-title {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .file-input {
+    display: block;
+    width: 100%;
+    margin: 0 0 12px;
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--card);
+    cursor: pointer;
+  }
+  .file-input::file-selector-button {
+    margin-right: 10px;
+    padding: 6px 12px;
+    border: 1px solid var(--navy);
+    border-radius: 6px;
+    background: var(--navy);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .file-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .file-list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    margin: 0 0 8px;
+  }
+  .file-list-item .file-info {
+    flex: 1;
+    font-size: 14px;
+    color: var(--ink);
+    word-break: break-all;
+  }
+  .file-list-item .file-info small {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 2px;
+  }
+  .delete-btn {
+    margin: 0;
+    padding: 4px 10px;
+    border: 1px solid var(--navy);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--navy);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .delete-btn:hover {
+    background: var(--navy);
+    color: #fff;
+  }
+
+  @media (max-width: 900px) {
+    .page {
+      flex-direction: column;
+      padding: 24px 16px 40px;
+    }
+    .sidebar {
+      flex: 0 0 auto;
+      position: static;
+      width: 100%;
+    }
+    .status-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .flow-steps {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 720px) {
+    .page { padding: 20px 12px 36px; }
+    .dashboard-header h1 { font-size: 24px; }
+    .sidebar-item { padding: 10px 16px; font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<div class="band">
+  <span class="brand-name">AIRA</span>
+  <span class="brand-sub">AI REVIEW ASSISTANT</span>
+</div>
+<main class="page">
+
+  <!-- 왼쪽 항목 메뉴 -->
+  <nav class="sidebar" aria-label="대시보드 항목 메뉴">
+    <p class="sidebar-title">메뉴</p>
+    <button type="button" class="sidebar-item" id="btn-dashboard">대시보드 <span class="arrow">▷</span></button>
+    <button type="button" class="sidebar-item" id="btn-review" aria-selected="false">과제검토 <span class="arrow">▷</span></button>
+    <button type="button" class="sidebar-item">학원 관련 사항</button>
+    <button type="button" class="sidebar-item">검토 기준</button>
+    <button type="button" class="sidebar-item">검토 진행 상황</button>
+  </nav>
+
+  <!-- 오른쪽 본문 -->
+  <div class="main">
+
+    <header class="dashboard-header" id="dashboard-header">
+      <h1>대시보드</h1>
+      <p class="subtitle">직무캠프 AI 중간검토 — 운영자용 현황판</p>
+    </header>
+
+    <!-- 학원 관련 사항 -->
+    <section class="section" id="academy-section">
+      <h2 class="section-title"><span class="mark">▣</span>학원 관련 사항</h2>
+      <div class="status-grid">
+        <div class="status-card">
+          <p class="label">현재 검토 방식</p>
+          <p class="desc">운영자가 기준 파일과 제출물을 직접 대조하여 항목별로 확인·기록합니다.</p>
+          <span class="state state--progress">검토 시간 단축 진행</span>
+        </div>
+        <div class="status-card">
+          <p class="label">검토 소요</p>
+          <p class="desc">제출물 1건당 운영자 직접 확인 방식으로 진행되고 있습니다.</p>
+          <span class="state state--progress">검토 시간 단축 진행</span>
+        </div>
+        <div class="status-card">
+          <p class="label">판정 운영</p>
+          <p class="desc">기준 5개 항목별로 충족·확인 필요·미충족을 나눠 기록하고 있습니다.</p>
+          <span class="state state--improving">판정 일치율 향상</span>
+        </div>
+        <div class="status-card">
+          <p class="label">도입 배경</p>
+          <p class="desc">반복되는 검토 항목을 판정표 형태로 정리해 운영자 부담을 줄이기 위한 작업입니다.</p>
+          <span class="state state--progress">검토 시간 단축 진행</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 과제 검토 항목 -->
+    <section class="section" id="review-items-section">
+      <h2 class="section-title"><span class="mark">▣</span>과제 검토 항목</h2>
+      <table class="judge">
+        <colgroup>
+          <col style="width: 34%">
+          <col style="width: 16%">
+          <col style="width: 50%">
+        </colgroup>
+        <thead>
+          <tr>
+            <th scope="col">검토 기준</th>
+            <th scope="col">상태</th>
+            <th scope="col">현재 확인 내용</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="review-item">분량·형식 준수</td>
+            <td class="review-status"><span class="badge badge--ok">충족</span></td>
+            <td class="review-note">안내된 분량·형식 기준을 따르고 있는지를 확인합니다.</td>
+          </tr>
+          <tr>
+            <td class="review-item">핵심 요구사항 반영</td>
+            <td class="review-status"><span class="badge badge--ok">충족</span></td>
+            <td class="review-note">과제에서 요구한 핵심 내용이 서론·본론·결론에 반영되어 있는지 확인합니다.</td>
+          </tr>
+          <tr>
+            <td class="review-item">근거·출처 제시</td>
+            <td class="review-status"><span class="badge badge--check">확인 필요</span></td>
+            <td class="review-note">주장을 뒷받침하는 근거와 출처 표기가 충분한지 확인합니다. 일부 누락 가능성이 있습니다.</td>
+          </tr>
+          <tr>
+            <td class="review-item">오류·오탈자·논리 비약 없음</td>
+            <td class="review-status"><span class="badge badge--no">미충족</span></td>
+            <td class="review-note">오탈자, 논리적 연결이 끊긴 부분, 사실과 다른 서술이 없는지 확인합니다. 현재 확인 필요 사항이 있습니다.</td>
+          </tr>
+          <tr>
+            <td class="review-item">제출 형식 일치</td>
+            <td class="review-status"><span class="badge badge--ok">충족</span></td>
+            <td class="review-note">제출 안내에서 정한 구성·형식(서론·본론·결론 등)과 일치하는지 확인합니다.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 과제 검토 흐름 (과제검토 클릭 시 표시) -->
+    <section class="section" id="review-flow-section" hidden>
+      <h2 class="section-title"><span class="mark">▣</span>과제 검토</h2>
+      <div class="file-upload-area">
+        <div class="file-card">
+          <p class="file-card-title">기준파일 (참조용, 업로드하면 저장됨)</p>
+          <input type="file" id="ref-file-input" class="file-input" multiple>
+          <div id="ref-files-list" class="file-list"></div>
+        </div>
+        <div class="file-card">
+          <p class="file-card-title">학생 제출물 (검토를 위해 업로드)</p>
+          <input type="file" id="sub-file-input" class="file-input" multiple>
+          <div id="sub-files-list" class="file-list"></div>
+        </div>
+      </div>
+      <div style="margin-top: 6px; display: flex; gap: 10px;">
+        <button type="button" class="btn btn--primary" id="review-btn">검토하기</button>
+        <button type="button" class="btn btn--ghost" id="reset-btn">초기화</button>
+      </div>
+      <table class="judge" id="judge-result-table">
+        <colgroup>
+          <col style="width: 22%">
+          <col style="width: 12%">
+          <col style="width: 15%">
+          <col style="width: 15%">
+          <col style="width: 36%">
+        </colgroup>
+        <thead>
+          <tr>
+            <th scope="col">검토 기준</th>
+            <th scope="col">상태</th>
+            <th scope="col">기준 값</th>
+            <th scope="col">제출 값</th>
+            <th scope="col">근거 / 판단 근거</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="review-item">제품</td>
+            <td class="review-status"><span class="badge badge--check">검토 전</span></td>
+            <td>-</td>
+            <td>-</td>
+            <td class="review-note">검토 전</td>
+          </tr>
+          <tr>
+            <td class="review-item">환경</td>
+            <td class="review-status"><span class="badge badge--check">검토 전</span></td>
+            <td>-</td>
+            <td>-</td>
+            <td class="review-note">검토 전</td>
+          </tr>
+          <tr>
+            <td class="review-item">빈도</td>
+            <td class="review-status"><span class="badge badge--check">검토 전</span></td>
+            <td>-</td>
+            <td>-</td>
+            <td class="review-note">검토 전</td>
+          </tr>
+          <tr>
+            <td class="review-item">총점</td>
+            <td class="review-status"><span class="badge badge--check">검토 전</span></td>
+            <td>-</td>
+            <td>-</td>
+            <td class="review-note">검토 전</td>
+          </tr>
+          <tr>
+            <td class="review-item">등급</td>
+            <td class="review-status"><span class="badge badge--check">검토 전</span></td>
+            <td>-</td>
+            <td>-</td>
+            <td class="review-note">검토 전</td>
+          </tr>
+        </tbody>
+      </table>
+    <div id="judge-result-container" style="margin-top: 20px;"></div>
+    </section>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('btn-review');
+      var dashboardBtn = document.getElementById('btn-dashboard');
+      var brand = document.querySelector('.band');
+      var flowSection = document.getElementById('review-flow-section');
+      var dashboardHeader = document.getElementById('dashboard-header');
+      var academySection = document.getElementById('academy-section');
+      var reviewItemsSection = document.getElementById('review-items-section');
+
+      function showDashboard() {
+        if (dashboardHeader) dashboardHeader.toggleAttribute('hidden', false);
+        if (academySection) academySection.toggleAttribute('hidden', false);
+        if (reviewItemsSection) reviewItemsSection.toggleAttribute('hidden', false);
+        if (flowSection) flowSection.toggleAttribute('hidden', true);
+        if (btn) btn.setAttribute('aria-selected', 'false');
+        if (dashboardBtn) dashboardBtn.setAttribute('aria-selected', 'true');
+      }
+
+      function showReview() {
+        if (dashboardHeader) dashboardHeader.toggleAttribute('hidden', true);
+        if (academySection) academySection.toggleAttribute('hidden', true);
+        if (reviewItemsSection) reviewItemsSection.toggleAttribute('hidden', true);
+        if (flowSection) flowSection.toggleAttribute('hidden', false);
+        if (btn) btn.setAttribute('aria-selected', 'true');
+        if (dashboardBtn) dashboardBtn.setAttribute('aria-selected', 'false');
+      }
+
+      if (!btn || !flowSection) return;
+      btn.addEventListener('click', showReview);
+      if (dashboardBtn) dashboardBtn.addEventListener('click', showDashboard);
+      if (brand) brand.addEventListener('click', showDashboard);
+    })();
+  </script>
+<script>
+  (function () {
+    var refInput = document.getElementById('ref-file-input');
+    var subInput = document.getElementById('sub-file-input');
+    var refList = document.getElementById('ref-files-list');
+    var subList = document.getElementById('sub-files-list');
+    var reviewBtn = document.getElementById('review-btn');
+    var resetBtn = document.getElementById('reset-btn');
+
+    var refFiles = [];
+    var subFiles = [];
+
+    try {
+      var stored = localStorage.getItem('aria-reference-files');
+      if (stored) {
+        refFiles = JSON.parse(stored);
+      }
+    } catch (e) {}
+
+    function renderRefList() {
+      refList.innerHTML = '';
+      if (refFiles.length === 0) {
+        var emptyMsg = document.createElement('p');
+        emptyMsg.className = 'file-name';
+        emptyMsg.style.color = 'var(--muted)';
+        emptyMsg.textContent = '업로드된 기준파일이 없습니다.';
+        refList.appendChild(emptyMsg);
+        return;
+      }
+      refFiles.forEach(function (f, index) {
+        var item = document.createElement('div');
+        item.className = 'file-list-item';
+        var info = document.createElement('div');
+        info.className = 'file-info';
+        var nameSpan = document.createElement('span');
+        nameSpan.textContent = f.name;
+        var metaSpan = document.createElement('small');
+        metaSpan.textContent = f.type || 'unknown' + ' · ' + (f.size / 1024).toFixed(1) + ' KB';
+        info.appendChild(nameSpan);
+        info.appendChild(metaSpan);
+        var delBtn = document.createElement('button');
+        delBtn.className = 'delete-btn';
+        delBtn.textContent = '삭제';
+        delBtn.addEventListener('click', function () {
+          deleteRefFile(index);
+        });
+        item.appendChild(info);
+        item.appendChild(delBtn);
+        refList.appendChild(item);
+      });
+    }
+
+    function renderSubList() {
+      subList.innerHTML = '';
+      if (subFiles.length === 0) {
+        var emptyMsg = document.createElement('p');
+        emptyMsg.className = 'file-name';
+        emptyMsg.style.color = 'var(--muted)';
+        emptyMsg.textContent = '업로드된 제출물이 없습니다.';
+        subList.appendChild(emptyMsg);
+        return;
+      }
+      subFiles.forEach(function (f, index) {
+        var item = document.createElement('div');
+        item.className = 'file-list-item';
+        var info = document.createElement('div');
+        info.className = 'file-info';
+        var nameSpan = document.createElement('span');
+        nameSpan.textContent = f.name;
+        var metaSpan = document.createElement('small');
+        metaSpan.textContent = f.type || 'unknown' + ' · ' + (f.size / 1024).toFixed(1) + ' KB';
+        info.appendChild(nameSpan);
+        info.appendChild(metaSpan);
+        var delBtn = document.createElement('button');
+        delBtn.className = 'delete-btn';
+        delBtn.textContent = '삭제';
+        delBtn.addEventListener('click', function () {
+          deleteSubFile(index);
+        });
+        item.appendChild(info);
+        item.appendChild(delBtn);
+        subList.appendChild(item);
+      });
+    }
+
+    function deleteRefFile(index) {
+      refFiles.splice(index, 1);
+      try {
+        localStorage.setItem('aria-reference-files', JSON.stringify(refFiles));
+      } catch (e) {}
+      renderRefList();
+    }
+
+    function deleteSubFile(index) {
+      subFiles.splice(index, 1);
+      renderSubList();
+    }
+
+    function readFileAsDataURL(file) {
+      return new Promise(function (resolve, reject) {
+        var reader = new FileReader();
+        reader.onload = function (e) {
+          resolve(e.target.result);
+        };
+        reader.onerror = function () {
+          reject('파일 읽기 오류');
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function readFileAsText(file) {
+      return new Promise(function (resolve, reject) {
+        var reader = new FileReader();
+        reader.onload = function (e) {
+          resolve(e.target.result);
+        };
+        reader.onerror = function () {
+          reject('파일 읽기 오류');
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    async function handleRefFiles(files) {
+      var newRefFiles = [];
+      for (var i = 0; i < files.length; i++) {
+        var file = files[i];
+        var dataUrl;
+        var textContent = null;
+        try {
+          if (file.size <= 5 * 1024 * 1024) {
+            dataUrl = await readFileAsDataURL(file);
+            if (file.name.endsWith('.txt') || file.type === 'text/plain' || file.type === '') {
+              try {
+                textContent = await readFileAsText(file);
+              } catch (e) {
+                textContent = null;
+              }
+            }
+          } else {
+            dataUrl = null;
+          }
+        } catch (e) {
+          dataUrl = null;
+        }
+        newRefFiles.push({
+          name: file.name,
+          type: file.type || 'unknown',
+          size: file.size,
+          dataUrl: dataUrl,
+          textContent: textContent,
+          file: file
+        });
+      }
+      refFiles = refFiles.concat(newRefFiles);
+      try {
+        localStorage.setItem('aria-reference-files', JSON.stringify(refFiles));
+      } catch (e) {}
+      renderRefList();
+    }
+
+    async function handleSubFiles(files) {
+      var newSubFiles = [];
+      for (var i = 0; i < files.length; i++) {
+        var file = files[i];
+        var dataUrl;
+        var textContent = null;
+        try {
+          if (file.size <= 10 * 1024 * 1024) {
+            dataUrl = await readFileAsDataURL(file);
+            if (file.name.endsWith('.txt') || file.type === 'text/plain' || file.type === '') {
+              try {
+                textContent = await readFileAsText(file);
+              } catch (e) {
+                textContent = null;
+              }
+            }
+          } else {
+            dataUrl = null;
+          }
+        } catch (e) {
+          dataUrl = null;
+        }
+        newSubFiles.push({
+          name: file.name,
+          type: file.type || 'unknown',
+          size: file.size,
+          dataUrl: dataUrl,
+          textContent: textContent,
+          file: file
+        });
+      }
+      subFiles = subFiles.concat(newSubFiles);
+      renderSubList();
+    }
+
+    refInput.addEventListener('change', function (e) {
+      if (refInput.files.length > 0) {
+        handleRefFiles(Array.from(refInput.files));
+      }
+      refInput.value = '';
+    });
+
+    subInput.addEventListener('change', function (e) {
+      if (subInput.files.length > 0) {
+        handleSubFiles(Array.from(subInput.files));
+      }
+      subInput.value = '';
+    });
+
+    function parseReviewText(text) {
+      if (!text) return null;
+      var lines = text.split('\n');
+      var product = null;
+      var env = null;
+      var freq = null;
+      var totalScore = null;
+      var grade = null;
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i];
+        if (line.indexOf('제품에 미치는 영향:') === 0) {
+          var pMatch = line.match(/(\d+)점/);
+          if (pMatch) product = parseInt(pMatch[1], 10);
+        } else if (line.indexOf('환경에 미치는 영향:') === 0) {
+          var eMatch = line.match(/(\d+)점/);
+          if (eMatch) env = parseInt(eMatch[1], 10);
+        } else if (line.indexOf('발생 빈도수:') === 0) {
+          var fMatch = line.match(/(\d+)점/);
+          if (fMatch) freq = parseInt(fMatch[1], 10);
+        } else if (line.indexOf('최종점수:') === 0) {
+          var tMatch = line.match(/최종점수:\s*(\d+)/);
+          if (tMatch) totalScore = parseInt(tMatch[1], 10);
+        } else if (line.indexOf('일탈 등급:') === 0) {
+          var gMatch = line.match(/일탈 등급:\s*(\S+)/);
+          if (gMatch) grade = gMatch[1].trim();
+        }
+      }
+      var totalScoreCalculated = false;
+      if (totalScore === null && product !== null && env !== null && freq !== null) {
+        totalScore = product + env + freq;
+        totalScoreCalculated = true;
+      }
+      return {
+        product: product,
+        env: env,
+        freq: freq,
+        totalScore: totalScore,
+        grade: grade,
+        totalScoreCalculated: totalScoreCalculated
+      };
+    }
+
+    function getReadableText(fileObj) {
+      if (fileObj && fileObj.textContent) return fileObj.textContent;
+      return null;
+    }
+
+    function buildJudgmentRow(itemKey, itemLabel, stdVal, subVal, stdRaw, subRaw) {
+      var status = '검토 전';
+      var basis = '';
+      if (stdVal !== null && subVal !== null) {
+        if (stdVal === subVal) {
+          status = '충족';
+          basis = '기준 값과 제출 값이 일치함';
+        } else {
+          if (itemKey === 'product') {
+            if (Math.abs(stdVal - subVal) <= 10) {
+              status = '확인 필요';
+              basis = '기준 값 ' + stdRaw + '과(와) 제출 값 ' + subRaw + '이 한 단계 차이남 (확인 필요)';
+            } else {
+              status = '미충족';
+              basis = '기준 값 ' + stdRaw + '과(와) 제출 값 ' + subRaw + '이 두 단계 이상 차이남';
+            }
+          } else if (itemKey === 'env' || itemKey === 'freq') {
+            if (Math.abs(stdVal - subVal) <= 5) {
+              status = '확인 필요';
+              basis = '기준 값 ' + stdRaw + '과(와) 제출 값 ' + subRaw + '이 한 단계 차이남 (확인 필요)';
+            } else {
+              status = '미충족';
+              basis = '기준 값 ' + stdRaw + '과(와) 제출 값 ' + subRaw + '이 두 단계 이상 차이남';
+            }
+          } else if (itemKey === 'total') {
+            var subDisplay = (subRaw === '계산값') ? '계산값(' + subVal + '점)' : subRaw;
+            if (Math.abs(stdVal - subVal) <= 10) {
+              status = '확인 필요';
+              basis = '기준 값 ' + stdRaw + '과(와) 제출 값 ' + subDisplay + '이 10점 이내 차이남 (확인 필요)';
+            } else {
+              status = '미충족';
+              basis = '기준 값 ' + stdRaw + '과(와) 제출 값 ' + subDisplay + '이 10점 초과 차이남';
+            }
+          } else if (itemKey === 'grade') {
+            status = '미충족';
+            basis = '기준 값 ' + stdRaw + '과(와) 제출 값 ' + subRaw + '이 서로 다름';
+          }
+        }
+      } else if (stdVal !== null && subVal === null) {
+        status = '읽지 못함';
+        basis = '제출 파일에서 해당 값을 읽지 못함 (기준: ' + stdRaw + ')';
+      } else if (stdVal === null && subVal !== null) {
+        status = '읽지 못함';
+        basis = '기준 파일에서 해당 값을 읽지 못함 (제출: ' + subRaw + ')';
+      } else {
+        status = '검토 전';
+        basis = '기준 파일과 제출 파일 모두에서 값을 확인하지 않음';
+      }
+      return {
+        label: itemLabel,
+        status: status,
+        stdVal: stdVal !== null ? stdRaw : '읽지 못함',
+        subVal: subVal !== null ? subRaw : '읽지 못함',
+        basis: basis
+      };
+    }
+
+    function formatScore(val) {
+      if (val === null || val === undefined) return '읽지 못함';
+      return val + '점';
+    }
+
+    function renderJudgmentTables() {
+      var flowSection = document.getElementById('review-flow-section');
+      if (!flowSection) return;
+      var judgeTable = document.getElementById('judge-result-table');
+      var judgeResultContainer = document.getElementById('judge-result-container');
+      var tbodyEl = judgeTable.querySelector('tbody');
+      var theadEl = judgeTable.querySelector('thead');
+      if (!judgeTable) return;
+
+      // 항상 결과 컨테이너 초기화
+      if (judgeResultContainer) judgeResultContainer.innerHTML = '';
+
+      if (refFiles.length === 0) {
+        judgeTable.hidden = false;
+        var emptyMsg = document.createElement('p');
+        emptyMsg.className = 'file-name';
+        emptyMsg.style.color = 'var(--muted)';
+        emptyMsg.style.padding = '16px';
+        emptyMsg.style.marginTop = '12px';
+        emptyMsg.textContent = '기준 파일 업로드 필요';
+        if (judgeResultContainer) judgeResultContainer.appendChild(emptyMsg);
+        return;
+      }
+      if (subFiles.length === 0) {
+        judgeTable.hidden = false;
+        var emptyMsg2 = document.createElement('p');
+        emptyMsg2.className = 'file-name';
+        emptyMsg2.style.color = 'var(--muted)';
+        emptyMsg2.style.padding = '16px';
+        emptyMsg2.style.marginTop = '12px';
+        emptyMsg2.textContent = '제출물 업로드 필요';
+        if (judgeResultContainer) judgeResultContainer.appendChild(emptyMsg2);
+        return;
+      }
+
+      // 결과가 있으면 judge-result-table 숨기고 컨테이너에 결과 채우기
+      judgeTable.hidden = true;
+      var stdText = getReadableText(refFiles[0]);
+      var stdData = (stdText !== null) ? parseReviewText(stdText) : null;
+
+      var summaryTable = document.createElement('table');
+      summaryTable.className = 'judge';
+      summaryTable.style.marginBottom = '28px';
+      var summaryHead = document.createElement('thead');
+      var summaryHeadTr = document.createElement('tr');
+      ['제출물', '제품', '환경', '빈도', '총점', '등급'].forEach(function (label) {
+        var th = document.createElement('th');
+        th.scope = 'col';
+        th.textContent = label;
+        summaryHeadTr.appendChild(th);
+      });
+      summaryHead.appendChild(summaryHeadTr);
+      summaryTable.appendChild(summaryHead);
+      var summaryBody = document.createElement('tbody');
+      summaryTable.appendChild(summaryBody);
+      var fragment = document.createDocumentFragment();
+
+      // 요약표 생성 (제출물마다 한 줄)
+      for (var si = 0; si < subFiles.length; si++) {
+        var subFile = subFiles[si];
+        var subText = getReadableText(subFile);
+        var subData = (subText !== null) ? parseReviewText(subText) : null;
+        var summaryTr = document.createElement('tr');
+        var tdFileName = document.createElement('td');
+        tdFileName.className = 'review-item';
+        tdFileName.textContent = subFile.name;
+        tdFileName.style.fontWeight = '700';
+        tdFileName.style.color = 'var(--navy)';
+        summaryTr.appendChild(tdFileName);
+        var items = [
+          { key: 'product', label: '제품' },
+          { key: 'env', label: '환경' },
+          { key: 'freq', label: '빈도' },
+          { key: 'total', label: '총점' },
+          { key: 'grade', label: '등급' }
+        ];
+        for (var ii = 0; ii < items.length; ii++) {
+          var item = items[ii];
+          var stdVal = null;
+          var subVal = null;
+          var stdRaw = '';
+          var subRaw = '';
+          if (stdData) {
+            if (item.key === 'product') { stdVal = stdData.product; stdRaw = formatScore(stdData.product); }
+            else if (item.key === 'env') { stdVal = stdData.env; stdRaw = formatScore(stdData.env); }
+            else if (item.key === 'freq') { stdVal = stdData.freq; stdRaw = formatScore(stdData.freq); }
+            else if (item.key === 'total') {
+              stdVal = stdData.totalScore;
+              if (stdData.totalScoreCalculated) {
+                stdRaw = stdData.totalScore + '점 (계산값)';
+              } else {
+                stdRaw = formatScore(stdData.totalScore);
+              }
+            }
+            else if (item.key === 'grade') { stdVal = (stdData.grade || null); stdRaw = (stdData.grade || '읽지 못함'); }
+          }
+          if (subData) {
+            if (item.key === 'product') { subVal = subData.product; subRaw = formatScore(subData.product); }
+            else if (item.key === 'env') { subVal = subData.env; subRaw = formatScore(subData.env); }
+            else if (item.key === 'freq') { subVal = subData.freq; subRaw = formatScore(subData.freq); }
+            else if (item.key === 'total') {
+              subVal = subData.totalScore;
+              if (subData.totalScoreCalculated) {
+                subRaw = subData.totalScore + '점 (계산값)';
+              } else {
+                subRaw = formatScore(subData.totalScore);
+              }
+            }
+            else if (item.key === 'grade') { subVal = (subData.grade || null); subRaw = (subData.grade || '읽지 못함'); }
+          }
+          var row = buildJudgmentRow(item.key, item.label, stdVal, subVal, stdRaw, subRaw);
+          var tdStatus = document.createElement('td');
+          var badge = document.createElement('span');
+          badge.className = 'badge';
+          if (row.status === '충족') badge.className += ' badge--ok';
+          else if (row.status === '미충족') badge.className += ' badge--no';
+          else if (row.status === '읽지 못함') badge.className += ' badge--no';
+          else badge.className += ' badge--check';
+          badge.textContent = row.status;
+          tdStatus.appendChild(badge);
+          summaryTr.appendChild(tdStatus);
+        }
+        summaryBody.appendChild(summaryTr);
+      }
+      fragment.appendChild(summaryTable);
+
+      // 상세 판정표 생성
+      for (var si = 0; si < subFiles.length; si++) {
+        var subFile = subFiles[si];
+        var subText = getReadableText(subFile);
+        var subData = (subText !== null) ? parseReviewText(subText) : null;
+        var caption = document.createElement('div');
+        caption.style.marginBottom = '10px';
+        caption.style.marginTop = '20px';
+        caption.style.fontSize = '15px';
+        caption.style.fontWeight = '700';
+        caption.style.color = 'var(--navy)';
+        caption.textContent = subFile.name;
+        fragment.appendChild(caption);
+
+        var tableEl = document.createElement('table');
+        tableEl.className = 'judge';
+        var cg = document.createElement('colgroup');
+        var cols = [
+          document.createElement('col'),
+          document.createElement('col'),
+          document.createElement('col'),
+          document.createElement('col'),
+          document.createElement('col')
+        ];
+        cols[0].style.width = '22%';
+        cols[1].style.width = '12%';
+        cols[2].style.width = '15%';
+        cols[3].style.width = '15%';
+        cols[4].style.width = '36%';
+        for (var c = 0; c < cols.length; c++) cg.appendChild(cols[c]);
+        tableEl.appendChild(cg);
+        var theadNew = document.createElement('thead');
+        var trHeadNew = document.createElement('tr');
+        var thLabels = ['검토 기준', '상태', '기준 값', '제출 값', '근거 / 판단 근거'];
+        for (var h = 0; h < thLabels.length; h++) {
+          var th = document.createElement('th');
+          th.scope = 'col';
+          th.textContent = thLabels[h];
+          trHeadNew.appendChild(th);
+        }
+        theadNew.appendChild(trHeadNew);
+        tableEl.appendChild(theadNew);
+        var tbodyNew = document.createElement('tbody');
+        for (var ii = 0; ii < items.length; ii++) {
+          var item = items[ii];
+          var stdVal = null;
+          var subVal = null;
+          var stdRaw = '';
+          var subRaw = '';
+          if (stdData) {
+            if (item.key === 'product') { stdVal = stdData.product; stdRaw = formatScore(stdData.product); }
+            else if (item.key === 'env') { stdVal = stdData.env; stdRaw = formatScore(stdData.env); }
+            else if (item.key === 'freq') { stdVal = stdData.freq; stdRaw = formatScore(stdData.freq); }
+            else if (item.key === 'total') {
+              stdVal = stdData.totalScore;
+              if (stdData.totalScoreCalculated) {
+                stdRaw = stdData.totalScore + '점 (계산값)';
+              } else {
+                stdRaw = formatScore(stdData.totalScore);
+              }
+            }
+            else if (item.key === 'grade') { stdVal = (stdData.grade || null); stdRaw = (stdData.grade || '읽지 못함'); }
+          }
+          if (subData) {
+            if (item.key === 'product') { subVal = subData.product; subRaw = formatScore(subData.product); }
+            else if (item.key === 'env') { subVal = subData.env; subRaw = formatScore(subData.env); }
+            else if (item.key === 'freq') { subVal = subData.freq; subRaw = formatScore(subData.freq); }
+            else if (item.key === 'total') {
+              subVal = subData.totalScore;
+              if (subData.totalScoreCalculated) {
+                subRaw = subData.totalScore + '점 (계산값)';
+              } else {
+                subRaw = formatScore(subData.totalScore);
+              }
+            }
+            else if (item.key === 'grade') { subVal = (subData.grade || null); subRaw = (subData.grade || '읽지 못함'); }
+          }
+          var row = buildJudgmentRow(item.key, item.label, stdVal, subVal, stdRaw, subRaw);
+          var tr = document.createElement('tr');
+          var tdLabel = document.createElement('td');
+          tdLabel.className = 'review-item';
+          tdLabel.textContent = row.label;
+          tr.appendChild(tdLabel);
+          var tdStatus = document.createElement('td');
+          tdStatus.className = 'review-status';
+          var badge = document.createElement('span');
+          badge.className = 'badge';
+          if (row.status === '충족') badge.className += ' badge--ok';
+          else if (row.status === '미충족') badge.className += ' badge--no';
+          else if (row.status === '읽지 못함') badge.className += ' badge--no';
+          else badge.className += ' badge--check';
+          badge.textContent = row.status;
+          tdStatus.appendChild(badge);
+          tr.appendChild(tdStatus);
+          var tdStd = document.createElement('td');
+          tdStd.textContent = row.stdVal;
+          tr.appendChild(tdStd);
+          var tdSub = document.createElement('td');
+          tdSub.textContent = row.subVal;
+          tr.appendChild(tdSub);
+          var tdBasis = document.createElement('td');
+          tdBasis.className = 'review-note';
+          tdBasis.textContent = row.basis;
+          tr.appendChild(tdBasis);
+          tbodyNew.appendChild(tr);
+        }
+        tableEl.appendChild(tbodyNew);
+        fragment.appendChild(tableEl);
+      }
+      if (judgeResultContainer) judgeResultContainer.appendChild(fragment);
+    }
+
+    reviewBtn.addEventListener('click', function () {
+      renderJudgmentTables();
+    });
+
+    resetBtn.addEventListener('click', function () {
+      refFiles = [];
+      subFiles = [];
+      try {
+        localStorage.removeItem('aria-reference-files');
+      } catch (e) {}
+      refInput.value = '';
+      subInput.value = '';
+      renderRefList();
+      renderSubList();
+      var judgeResultContainer = document.getElementById('judge-result-container');
+      var judgeResultTable = document.getElementById('judge-result-table');
+      if (judgeResultContainer) judgeResultContainer.innerHTML = '';
+      if (judgeResultTable) judgeResultTable.hidden = false;
+    });
+
+    renderRefList();
+    renderSubList();
+  })();
+</script>
+  </div>
+</main>
+</body>
+</html>
