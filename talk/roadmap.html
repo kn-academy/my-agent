@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>로드맵 · AIRA</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#E9ECF3;overflow:hidden}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:#1B2741;-webkit-font-smoothing:antialiased}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;background:#fff;transform-origin:center center;padding:84px 120px 70px;display:flex;flex-direction:column}
+.eyebrow{text-align:center;color:#2F5BEA;font-weight:800;font-size:26px;letter-spacing:.02em}
+h1{text-align:center;font-size:64px;font-weight:800;letter-spacing:-.03em;margin-top:14px;line-height:1.2}
+h1 em{font-style:normal;color:#2F5BEA}
+.sub{text-align:center;color:#5A6478;font-size:28px;margin-top:16px}
+.foot{display:flex;justify-content:space-between;color:#9AA3B5;font-size:24px;margin-top:auto}
+.card{border:2px solid #E3E7F0;border-radius:22px;background:#fff;padding:34px 36px}
+.card.blue{border-color:#2F5BEA;background:#F3F6FF}
+.num{color:#2F5BEA;font-weight:800;font-size:28px}
+.ct{font-size:34px;font-weight:800;margin-top:8px;letter-spacing:-.02em}
+.cd{font-size:26px;color:#5A6478;margin-top:12px;line-height:1.5}
+.band{background:#F3F6FF;border-radius:18px;padding:22px 30px;text-align:center;font-size:28px;font-weight:700}
+.band b{color:#2F5BEA}
+
+.band{margin-top:40px}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:36px;flex:1;margin-bottom:46px}.card{display:flex;flex-direction:column}.tag{font-size:24px;font-weight:800;color:#9AA3B5;margin-top:30px}.tag+.ct{margin-top:8px}.chg{margin-top:auto}
+.when{align-self:flex-start;display:inline-block;background:#2F5BEA;color:#fff;border-radius:999px;padding:8px 22px;font-size:26px;font-weight:800}
+.card .ct{margin-top:22px;font-size:32px;line-height:1.35}
+.chg{margin-top:26px;padding-top:22px;border-top:2px dashed #DCE2F0;font-size:26px;color:#1B2741;line-height:1.5}
+.chg b{color:#2F5BEA}
+</style></head>
+<body><div class="stage">
+<p class="eyebrow">DAY 6 발표 · 검증 결과와 로드맵</p>
+<h1>다음 단계 <em>로드맵</em></h1>
+<div class="band">테스트 10건 판정 일치 &nbsp; 1차 <b>1/10</b> → 2차 <b>10/10</b> &nbsp;·&nbsp; 틀린 이유: 판정 설명서를 안 읽고 기준을 지어냄 → <b>설명서 먼저 읽기 지시 추가</b></div>
+<div class="cols">
+  <div class="card blue"><span class="when">일주일 뒤</span>
+    <p class="tag">할 일</p><p class="ct">"설명서 먼저 읽기"를<br>에이전트 기본 규칙으로 고정</p>
+    <p class="chg"><span class="tag" style="display:block;margin:0 0 6px">달라지는 점</span>새 제출물에서도 일치율 <b>80% 이상</b> 유지<br>검토 시간 실제 측정 (지금 값: 아직)</p></div>
+  <div class="card"><span class="when">한 달 뒤</span>
+    <p class="tag">할 일</p><p class="ct">PDF 제출물을<br>바로 읽게 하기</p>
+    <p class="chg"><span class="tag" style="display:block;margin:0 0 6px">달라지는 점</span>txt로 옮겨 적는 단계가 없어지고<br>제출 파일 그대로 판정</p></div>
+  <div class="card"><span class="when">세 달 뒤</span>
+    <p class="tag">할 일</p><p class="ct">다른 과제까지 넓히고<br>부트캠프 사이트에 연결</p>
+    <p class="chg"><span class="tag" style="display:block;margin:0 0 6px">달라지는 점</span>제출하자마자 판정표가 나와<br>운영자는 <b>확인 필요</b> 항목만 봄</p></div>
+</div>
+<div class="foot"><span>KN 아카데미 · 엄서윤</span><span>감사합니다</span></div>
+</div><script>
+function fit(){var s=document.querySelector('.stage'),k=Math.min(innerWidth/1920,innerHeight/1080);s.style.transform='translate(-50%,-50%) scale('+k+')'}
+addEventListener('resize',fit);fit();
+</script></body></html>
