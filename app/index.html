@@ -850,45 +850,54 @@
       subInput.value = '';
     });
 
+    // 2026-12-29 정확도 개선: 표기 흔들림(띄어쓰기·전각 콜론·"점" 생략·단계 이름만 적은 경우)도 읽고, 등급 이름을 통일
+    var LEVEL = { product: { '경미': 10, '보통': 20, '높음': 30 }, env: { '없음': 0, '낮음': 5, '보통': 10, '높음': 15 }, freq: { '최초': 0, '처음': 0, '1~2회': 5, '3회이상': 10 } };
+    function normGrade(g) {
+      if (!g) return null;
+      var t = String(g).replace(/[\s()（）]/g, '').toLowerCase();
+      if (/critical|치명/.test(t)) return 'Critical';
+      if (/major|중요|중대/.test(t)) return 'Major';
+      if (/minor|경미/.test(t)) return 'Minor';
+      return null;
+    }
+    function scoreOf(val, table) {
+      if (!val) return null;
+      var m = val.match(/(\d+)\s*점/) || val.match(/^\s*(\d+)\s*$/);
+      if (m) return parseInt(m[1], 10);
+      var k = val.replace(/\s/g, '');
+      for (var name in table) if (k.indexOf(name.replace(/\s/g, '')) >= 0) return table[name];
+      return null;
+    }
     function parseReviewText(text) {
       if (!text) return null;
-      var lines = text.split('\n');
-      var product = null;
-      var env = null;
-      var freq = null;
-      var totalScore = null;
-      var grade = null;
+      var body = text.split('[일탈에 대한 소견]')[0];
+      var lines = body.replace(/：/g, ':').split(/\r?\n/);
+      var product = null, env = null, freq = null, totalScore = null, grade = null;
       for (var i = 0; i < lines.length; i++) {
-        var line = lines[i];
-        if (line.indexOf('제품에 미치는 영향:') === 0) {
-          var pMatch = line.match(/(\d+)점/);
-          if (pMatch) product = parseInt(pMatch[1], 10);
-        } else if (line.indexOf('환경에 미치는 영향:') === 0) {
-          var eMatch = line.match(/(\d+)점/);
-          if (eMatch) env = parseInt(eMatch[1], 10);
-        } else if (line.indexOf('발생 빈도수:') === 0) {
-          var fMatch = line.match(/(\d+)점/);
-          if (fMatch) freq = parseInt(fMatch[1], 10);
-        } else if (line.indexOf('최종점수:') === 0) {
-          var tMatch = line.match(/최종점수:\s*(\d+)/);
-          if (tMatch) totalScore = parseInt(tMatch[1], 10);
-        } else if (line.indexOf('일탈 등급:') === 0) {
-          var gMatch = line.match(/일탈 등급:\s*(\S+)/);
-          if (gMatch) grade = gMatch[1].trim();
-        }
+        var line = lines[i].trim(), idx = line.indexOf(':');
+        if (idx < 0) continue;
+        var key = line.slice(0, idx).replace(/\s/g, ''), val = line.slice(idx + 1).trim();
+        if (/^제품/.test(key)) product = scoreOf(val, LEVEL.product);
+        else if (/^환경/.test(key)) env = scoreOf(val, LEVEL.env);
+        else if (/빈도/.test(key)) freq = scoreOf(val, LEVEL.freq);
+        else if (/(최종|총)점수?|합계/.test(key)) { var tm = val.match(/(\d+)/); totalScore = tm ? parseInt(tm[1], 10) : null; }
+        else if (/등급/.test(key)) grade = normGrade(val);
       }
-      var totalScoreCalculated = false;
+      var totalScoreCalculated = false, totalWritten = totalScore;
       if (totalScore === null && product !== null && env !== null && freq !== null) {
         totalScore = product + env + freq;
         totalScoreCalculated = true;
       }
+      // 소견에 적은 총점·등급 (체크한 값과 다른지 보려고)
+      var op = text.split('[일탈에 대한 소견]')[1] || '';
+      var opTotal = null, opGrade = null;
+      var om = op.match(/(?:총점|총합|합계|최종\s*점수|총)\s*(\d+)\s*점/);
+      if (om) opTotal = parseInt(om[1], 10);
+      var gms = op.match(/(Critical|Major|Minor|치명적|중요한|경미한)/gi);
+      if (gms) opGrade = normGrade(gms[gms.length - 1]);
       return {
-        product: product,
-        env: env,
-        freq: freq,
-        totalScore: totalScore,
-        grade: grade,
-        totalScoreCalculated: totalScoreCalculated
+        product: product, env: env, freq: freq, totalScore: totalScore, grade: grade,
+        totalScoreCalculated: totalScoreCalculated, totalWritten: totalWritten, opTotal: opTotal, opGrade: opGrade
       };
     }
 
@@ -982,6 +991,10 @@
       if (!data || data.freq === null) blanks.push('빈도');
       if (!data || !data.grade) blanks.push('등급');
       if (blanks.length) out.push({ level: 'no', short: '빈칸 ' + blanks.length + '개', msg: '빈칸 ' + blanks.length + '개 (' + blanks.join(', ') + ')' });
+      if (data && data.totalWritten !== null && data.product !== null && data.env !== null && data.freq !== null && data.totalWritten !== data.product + data.env + data.freq)
+        out.push({ level: 'no', short: '총점 계산 오류', msg: '총점 계산 오류 · 적은 총점 ' + data.totalWritten + '점, 세 점수 합 ' + (data.product + data.env + data.freq) + '점' });
+      if (data && ((data.opTotal !== null && data.totalScore !== null && data.opTotal !== data.totalScore) || (data.opGrade && data.grade && data.opGrade !== data.grade)))
+        out.push({ level: 'check', short: '소견·체크 불일치', msg: '소견과 체크한 값이 다름 · 체크 ' + (data.totalScore !== null ? data.totalScore + '점 ' : '') + (data.grade || '') + ' / 소견 ' + (data.opTotal !== null ? data.opTotal + '점 ' : '') + (data.opGrade || '') });
       var op = opinionText(text);
       if (op.length < 30) out.push({ level: 'no', short: '소견 없음', msg: '소견이 비어 있음' });
       else {
@@ -999,10 +1012,10 @@
       return out;
     }
     function checkBadge(list) {
-      var b = document.createElement('span');
-      b.className = 'badge ' + (!list.length ? 'badge--ok' : list.some(function (x) { return x.level === 'no'; }) ? 'badge--no' : 'badge--check');
-      b.textContent = !list.length ? '이상 없음' : list.map(function (x) { return x.short; }).join(' · ');
-      return b;
+      var w = document.createElement('div'); w.style.cssText = 'display:flex;flex-direction:column;gap:4px;align-items:flex-start';
+      if (!list.length) list = [{ level: 'ok', short: '이상 없음' }];
+      list.forEach(function (x) { var b = document.createElement('span'); b.className = 'badge ' + (x.level === 'ok' ? 'badge--ok' : x.level === 'no' ? 'badge--no' : 'badge--check'); b.style.whiteSpace = 'nowrap'; b.textContent = x.short; w.appendChild(b); });
+      return w;
     }
 
     function renderJudgmentTables() {
