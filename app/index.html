@@ -1074,7 +1074,7 @@ async function readFormPdf(buf, lib, cmapUrl) {
     }
 
 
-    // 2026-12-29 제출 점검: 빈칸 · 소견 없음 · 베끼기 의심 (다른 제출물·모범답안과 소견 글자 겹침)
+    // 2026-12-29 제출 점검: 빈칸 · 소견 없음 · 유사 답안 (다른 제출물·모범답안과 소견 글자 겹침)
     function opinionText(text) {
       if (text && typeof text === 'object') return (text.opinionPdf || '').replace(/\s+/g, '');
       if (!text) return '';
@@ -1115,10 +1115,10 @@ async function readFormPdf(buf, lib, cmapUrl) {
           var ot = opinionText(subFiles[j].parsed ? subFiles[j] : getReadableText(subFiles[j]));
           if (ot.length < 30) continue;
           var p = overlapPct(mine, grams(ot));
-          if (p !== null && p >= 60) out.push({ level: 'check', short: '베끼기 의심 ' + p + '%', msg: subFiles[j].name + '와 소견 ' + p + '% 겹침 · 베끼기 의심' });
+          if (p !== null && p >= 60) out.push({ level: 'check', short: '유사 답안 ' + p + '%', msg: subFiles[j].name + '와 소견 ' + p + '% 겹침 · 유사 답안' });
         }
         var sp = overlapPct(mine, grams(opinionText(refFiles[0].parsed ? refFiles[0] : stdText)));
-        if (sp !== null && sp >= 60) out.push({ level: 'check', short: '모범답안 겹침 ' + sp + '%', msg: '모범답안과 소견 ' + sp + '% 겹침 · 베끼기 의심' });
+        if (sp !== null && sp >= 60) out.push({ level: 'check', short: '모범답안 겹침 ' + sp + '%', msg: '모범답안과 소견 ' + sp + '% 겹침 · 유사 답안' });
       }
       return out;
     }
