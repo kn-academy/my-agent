@@ -427,8 +427,12 @@
     .dashboard-header h1 { font-size: 24px; }
     .sidebar-item { padding: 10px 16px; font-size: 15px; }
   }
+.pdf-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
+.pdf-snap{display:block;width:100%;border:1px solid #E3E7F0;border-radius:10px;background:#fff}
+.pdf-cap{font-size:12px;color:var(--muted);margin-top:6px;text-align:center}
 .chk-note{background:#FFF8E6;border:1px solid #FFE3A3;border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:13px;color:#7A5A00;line-height:1.6}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body>
 <div class="band">
@@ -850,8 +854,109 @@
       subInput.value = '';
     });
 
+// 2026-12-29 실제 제출 PDF(양식 F01 2/2) 읽기: 체크 표시는 글자가 아니라 그림이라, 페이지를 그린 뒤 칸마다 잉크 양을 재서 체크한 칸을 찾아요
+async function readFormPdf(buf, lib, cmapUrl) {
+  const pdf = await lib.getDocument({ data: buf, cMapUrl: cmapUrl, cMapPacked: true }).promise;
+  let page = null, tc = null, alltext = '';
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const pg = await pdf.getPage(p), t = await pg.getTextContent();
+    const s = t.items.map(i => i.str).join('');
+    alltext += s + '\n';
+    if (!page && s.replace(/\s/g, '').indexOf('최종점수') >= 0) { page = pg; tc = t; }
+  }
+  if (!page) return { ok: false, reason: '양식 2/2 쪽(최종점수)을 찾지 못함' };
+  const scale = 3, vp = page.getViewport({ scale });
+  const cv = document.createElement('canvas'); cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+  await page.render({ canvasContext: ctx, viewport: vp }).promise;
+  const it = tc.items.filter(i => i.str && i.str.trim()).map(i => {
+    const m = lib.Util.transform(vp.transform, i.transform), h = Math.hypot(m[2], m[3]);
+    return { s: i.str, x: m[4], y: m[5] - h, w: (i.width || 0) * scale, h: h };
+  });
+  const ink = (x, y, w, h) => {
+    x = Math.max(0, Math.round(x)); y = Math.max(0, Math.round(y)); w = Math.round(w); h = Math.round(h);
+    const d = ctx.getImageData(x, y, w, h).data; let n = 0;
+    for (let k = 0; k < d.length; k += 4) if (Math.min(d[k], d[k + 1], d[k + 2]) < 170) n++;
+    return n / (w * h);
+  };
+  // 칸 안쪽(테두리 제외)만 재요: 빈 칸은 거의 흰색, 체크한 칸은 선이 지나가요 (실제 제출 PDF 17건으로 맞춘 값)
+  const boxes = it.filter(i => i.s.indexOf('☐') >= 0).map(b => {
+    const z = b.h;
+    return Object.assign(b, { inkOut: ink(b.x + z * 0.25, b.y + z * 0.35, z * 0.5, z * 0.5) });
+  });
+  // 점수 칸: "최종점수" 위쪽에 있는 칸들 (4줄 × 3열)
+  const tot = it.find(i => i.s.replace(/\s/g, '').indexOf('최종점수') >= 0 || i.s === '최종점수');
+  const scoreBoxes = boxes.filter(b => tot && b.y < tot.y).sort((a, b) => a.y - b.y || a.x - b.x);
+  const rows = []; scoreBoxes.forEach(b => { const r = rows.find(r => Math.abs(r[0].y - b.y) < b.h * 0.6); r ? r.push(b) : rows.push([b]); });
+  rows.forEach(r => r.sort((a, b) => a.x - b.x));
+  const PTS = [[0, 10, 20, 30], [0, 5, 10, 20], [0, 5, 10, 20]];
+  const pick = list => {
+    if (!list.length) return { idx: null, conf: 0 };
+    const v = list.map(b => b.inkOut), srt = v.slice().sort((a, b) => b - a);
+    if (srt[0] < 0.25) return { idx: null };      // 체크한 칸 없음 (또는 칸 밖에 체크)
+    return { idx: v.indexOf(srt[0]), two: srt[1] !== undefined && srt[1] >= 0.25 };
+  };
+  const out = { ok: rows.length === 4 && rows.every(r => r.length === 3), rows: rows.length };
+  const names = ['product', 'env', 'freq'];
+  if (out.ok) for (let c = 0; c < 3; c++) {
+    const col = rows.map(r => r[c]), pk = pick(col);
+    out[names[c]] = pk.idx === null ? null : PTS[c][pk.idx];
+    out[names[c] + 'Two'] = !!pk.two;
+  }
+  // 등급 칸
+  const gBoxes = boxes.filter(b => tot && b.y > tot.y + tot.h * 1.5).filter(b => it.some(j => /^(Critical|Major|Minor)/.test(j.s.trim()) && Math.abs(j.y - b.y) < b.h && j.x > b.x && j.x - b.x < b.h * 4));
+  gBoxes.sort((a, b) => a.x - b.x);
+  const gl = gBoxes.map(b => { const lab = it.filter(j => /^(Critical|Major|Minor)/.test(j.s.trim()) && Math.abs(j.y - b.y) < b.h && j.x > b.x).sort((p, q) => p.x - q.x)[0]; return lab ? lab.s.trim().match(/Critical|Major|Minor/)[0] : null; });
+  const gp = pick(gBoxes); out.grade = gp.idx === null ? null : gl[gp.idx];
+  // 최종점수 글자 (타이핑한 경우만)
+  if (tot) { const near = it.filter(j => Math.abs(j.y - tot.y) < tot.h && j.x > tot.x + tot.w && /\d/.test(j.s)).map(j => j.s).join(''); const m = near.match(/(\d+)/); out.totalWritten = m ? parseInt(m[1], 10) : null; }
+  // 소견 글자
+  const flat = alltext.replace(/\s+/g, ' ');
+  const oi = flat.indexOf('일탈에 대한 소견');
+  out.opinion = oi >= 0 ? flat.slice(oi + 9, oi + 1500) : '';
+  // 화면 표시용: 점수표·등급 부분만 잘라서, 읽은 칸에 파란 테두리
+  try {
+    const all = scoreBoxes.concat(gBoxes); if (all.length) {
+      const z = all[0].h, chosen = [];
+      if (out.ok) for (let c = 0; c < 3; c++) { const pk = pick(rows.map(r => r[c])); if (pk.idx !== null) chosen.push(rows[pk.idx][c]); }
+      if (gp.idx !== null) chosen.push(gBoxes[gp.idx]);
+      ctx.lineWidth = Math.max(3, z * 0.12); ctx.strokeStyle = '#2F5BEA';
+      chosen.forEach(b => { ctx.strokeRect(b.x - z * 0.35, b.y - z * 0.25, z * 1.7, z * 1.6); });
+      const top = Math.max(0, Math.min.apply(null, all.map(b => b.y)) - z * 6), bot = Math.min(cv.height, Math.max.apply(null, all.map(b => b.y)) + z * 3);
+      const sc = document.createElement('canvas'), k = Math.min(1, 1100 / cv.width); sc.width = Math.round(cv.width * k); sc.height = Math.round((bot - top) * k);
+      sc.getContext('2d').drawImage(cv, 0, top, cv.width, bot - top, 0, 0, sc.width, sc.height);
+      out.snap = sc.toDataURL('image/jpeg', 0.85);
+    }
+  } catch (e) { }
+  return out;
+}
+
+    var PDFJS_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+    function isPdf(f) { return /\.pdf$/i.test(f.name || '') || f.type === 'application/pdf'; }
+    function dataUrlToBuf(u) { var b = atob(u.split(',')[1]); var a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a.buffer; }
+    async function prepareFile(f) {
+      if (f.parsed !== undefined || !isPdf(f)) return;
+      f.parsed = null;
+      try {
+        if (!window.pdfjsLib) throw new Error('PDF 도구를 불러오지 못함');
+        pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_BASE + 'pdf.worker.min.js';
+        var buf = f.file ? await f.file.arrayBuffer() : dataUrlToBuf(f.dataUrl);
+        var r = await readFormPdf(buf, pdfjsLib, PDFJS_BASE + 'cmaps/');
+        if (!r.ok) { f.pdfNote = r.reason || '양식 칸을 찾지 못함'; return; }
+        var tot = (r.product !== null && r.env !== null && r.freq !== null) ? r.product + r.env + r.freq : null;
+        var op = r.opinion || '';
+        var om = op.match(/(?:총점|총합|합계|총)\s*(\d+)\s*점/), gms = op.match(/(Critical|Major|Minor|치명적|중요한|경미한)/gi);
+        f.parsed = { product: r.product, env: r.env, freq: r.freq, totalScore: r.totalWritten !== null ? r.totalWritten : tot, totalScoreCalculated: r.totalWritten === null && tot !== null,
+          totalWritten: r.totalWritten, grade: r.grade, opTotal: om ? parseInt(om[1], 10) : null, opGrade: gms ? normGrade(gms[gms.length - 1]) : null,
+          dup: [r.productTwo && '제품', r.envTwo && '환경', r.freqTwo && '빈도'].filter(Boolean) };
+        f.snap = r.snap || null;
+        f.opinionPdf = op.replace(/^[^]*?소견을\s*기술한다\.?/, '').replace(/품질보증\s*(일탈\s*담당자|팀장)\s*\(성명\/일자\)\s*\/?/g, '');
+      } catch (e) { f.pdfNote = 'PDF를 읽지 못함 · ' + (e.message || e); }
+    }
+
     // 2026-12-29 정확도 개선: 표기 흔들림(띄어쓰기·전각 콜론·"점" 생략·단계 이름만 적은 경우)도 읽고, 등급 이름을 통일
-    var LEVEL = { product: { '경미': 10, '보통': 20, '높음': 30 }, env: { '없음': 0, '낮음': 5, '보통': 10, '높음': 15 }, freq: { '최초': 0, '처음': 0, '1~2회': 5, '3회이상': 10 } };
+    var LEVEL = { product: { '경미': 10, '보통': 20, '높음': 30 }, env: { '없음': 0, '경미': 5, '보통': 10, '높음': 20 }, freq: { '없음': 0, '1~2회': 5, '3~4회': 10, '5회이상': 20 } };
     function normGrade(g) {
       if (!g) return null;
       var t = String(g).replace(/[\s()（）]/g, '').toLowerCase();
@@ -971,6 +1076,7 @@
 
     // 2026-12-29 제출 점검: 빈칸 · 소견 없음 · 베끼기 의심 (다른 제출물·모범답안과 소견 글자 겹침)
     function opinionText(text) {
+      if (text && typeof text === 'object') return (text.opinionPdf || '').replace(/\s+/g, '');
       if (!text) return '';
       var i = text.indexOf('[일탈에 대한 소견]');
       return (i >= 0 ? text.slice(i + 11) : '').replace(/\s+/g, '');
@@ -983,8 +1089,13 @@
     }
     function checkSubmission(idx, data, stdText) {
       var out = [];
-      var f = subFiles[idx], text = getReadableText(f);
-      if (text === null) { out.push({ level: 'no', short: '읽지 못함', msg: '파일 글자를 읽지 못함 · 직접 확인' }); return out; }
+      var f = subFiles[idx], text = f.parsed ? f : getReadableText(f);
+      if (text === null || (isPdf(f) && !f.parsed)) { out.push({ level: 'no', short: '읽지 못함', msg: (f.pdfNote || '파일 글자를 읽지 못함') + ' · 직접 확인' }); return out; }
+      if (data && data.dup && data.dup.length) out.push({ level: 'check', short: '중복 체크', msg: '한 항목에 두 칸 체크 의심 (' + data.dup.join(', ') + ')' });
+      if (data && data.grade && data.totalScore !== null) {
+        var g = data.totalScore >= 50 ? 'Critical' : data.totalScore >= 20 ? 'Major' : 'Minor';
+        if (g !== data.grade) out.push({ level: 'check', short: '등급·점수 불일치', msg: '총점 ' + data.totalScore + '점이면 ' + g + ' 구간인데 ' + data.grade + ' 체크 (Critical 50↑ · Major 20~45 · Minor 0~15' + (data.grade === 'Critical' ? ' · 환자 직접 영향이면 Critical 가능' : '') + ')' });
+      }
       var blanks = [];
       if (!data || data.product === null) blanks.push('제품');
       if (!data || data.env === null) blanks.push('환경');
@@ -1001,12 +1112,12 @@
         var mine = grams(op);
         for (var j = 0; j < subFiles.length; j++) {
           if (j === idx) continue;
-          var ot = opinionText(getReadableText(subFiles[j]));
+          var ot = opinionText(subFiles[j].parsed ? subFiles[j] : getReadableText(subFiles[j]));
           if (ot.length < 30) continue;
           var p = overlapPct(mine, grams(ot));
           if (p !== null && p >= 60) out.push({ level: 'check', short: '베끼기 의심 ' + p + '%', msg: subFiles[j].name + '와 소견 ' + p + '% 겹침 · 베끼기 의심' });
         }
-        var sp = overlapPct(mine, grams(opinionText(stdText)));
+        var sp = overlapPct(mine, grams(opinionText(refFiles[0].parsed ? refFiles[0] : stdText)));
         if (sp !== null && sp >= 60) out.push({ level: 'check', short: '모범답안 겹침 ' + sp + '%', msg: '모범답안과 소견 ' + sp + '% 겹침 · 베끼기 의심' });
       }
       return out;
@@ -1056,7 +1167,7 @@
       // 결과가 있으면 judge-result-table 숨기고 컨테이너에 결과 채우기
       judgeTable.hidden = true;
       var stdText = getReadableText(refFiles[0]);
-      var stdData = (stdText !== null) ? parseReviewText(stdText) : null;
+      var stdData = refFiles[0].parsed || ((stdText !== null) ? parseReviewText(stdText) : null);
 
       var summaryTable = document.createElement('table');
       summaryTable.className = 'judge';
@@ -1079,7 +1190,7 @@
       for (var si = 0; si < subFiles.length; si++) {
         var subFile = subFiles[si];
         var subText = getReadableText(subFile);
-        var subData = (subText !== null) ? parseReviewText(subText) : null;
+        var subData = subFile.parsed || ((subText !== null) ? parseReviewText(subText) : null);
         var summaryTr = document.createElement('tr');
         var tdFileName = document.createElement('td');
         tdFileName.className = 'review-item';
@@ -1149,7 +1260,7 @@
       for (var si = 0; si < subFiles.length; si++) {
         var subFile = subFiles[si];
         var subText = getReadableText(subFile);
-        var subData = (subText !== null) ? parseReviewText(subText) : null;
+        var subData = subFile.parsed || ((subText !== null) ? parseReviewText(subText) : null);
         var caption = document.createElement('div');
         caption.style.marginBottom = '10px';
         caption.style.marginTop = '20px';
@@ -1158,6 +1269,8 @@
         caption.style.color = 'var(--navy)';
         caption.textContent = subFile.name;
         fragment.appendChild(caption);
+        var holder = fragment, pair = null;
+        if (subFile.snap) { pair = document.createElement('div'); pair.className = 'pdf-pair'; var im = document.createElement('img'); im.src = subFile.snap; im.alt = subFile.name + ' 읽은 칸'; im.className = 'pdf-snap'; var lab = document.createElement('div'); lab.className = 'pdf-cap'; lab.textContent = '제출 PDF에서 읽은 칸 (파란 테두리)'; var lc = document.createElement('div'); lc.appendChild(im); lc.appendChild(lab); pair.appendChild(lc); }
         var chk = checkSubmission(si, subData, stdText);
         if (chk.length) { var nb = document.createElement('div'); nb.className = 'chk-note'; chk.forEach(function (x) { var p = document.createElement('p'); p.textContent = (x.level === 'no' ? '⚠️ ' : '🔍 ') + x.msg; nb.appendChild(p); }); fragment.appendChild(nb); }
 
@@ -1172,10 +1285,10 @@
           document.createElement('col')
         ];
         cols[0].style.width = '22%';
-        cols[1].style.width = '12%';
+        cols[1].style.width = '16%';
         cols[2].style.width = '15%';
         cols[3].style.width = '15%';
-        cols[4].style.width = '36%';
+        cols[4].style.width = '32%';
         for (var c = 0; c < cols.length; c++) cg.appendChild(cols[c]);
         tableEl.appendChild(cg);
         var theadNew = document.createElement('thead');
@@ -1254,12 +1367,15 @@
           tbodyNew.appendChild(tr);
         }
         tableEl.appendChild(tbodyNew);
-        fragment.appendChild(tableEl);
+        if (pair) { pair.appendChild(tableEl); fragment.appendChild(pair); } else fragment.appendChild(tableEl);
       }
       if (judgeResultContainer) judgeResultContainer.appendChild(fragment);
     }
 
-    reviewBtn.addEventListener('click', function () {
+    reviewBtn.addEventListener('click', async function () {
+      var old = reviewBtn.textContent; reviewBtn.textContent = 'PDF 읽는 중…'; reviewBtn.disabled = true;
+      try { for (var i = 0; i < refFiles.length; i++) await prepareFile(refFiles[i]); for (var j = 0; j < subFiles.length; j++) await prepareFile(subFiles[j]); } catch (e) {}
+      reviewBtn.textContent = old; reviewBtn.disabled = false;
       renderJudgmentTables();
     });
 
