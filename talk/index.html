@@ -6,20 +6,20 @@ body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans K
 .slide{position:absolute;left:50%;top:50%;width:1920px;height:1080px;background:#fff;transform-origin:center center;padding:76px 120px 64px;display:none;flex-direction:column}
 .slide.on{display:flex}
 .eyebrow{text-align:center;color:#2F5BEA;font-weight:800;font-size:26px;letter-spacing:.02em}
-h1{text-align:center;font-size:60px;font-weight:800;letter-spacing:-.03em;margin-top:12px;line-height:1.2}
+h1{text-align:center;font-size:64px;font-weight:800;letter-spacing:-.03em;margin-top:12px;line-height:1.2}
 h1 em,.hl{font-style:normal;color:#2F5BEA}
 .sub{text-align:center;color:#5A6478;font-size:28px;margin-top:14px}
 .foot{display:flex;justify-content:space-between;color:#9AA3B5;font-size:24px;margin-top:auto;padding-top:20px}
 .card{border:2px solid #E3E7F0;border-radius:22px;background:#fff;padding:30px 34px;display:flex;flex-direction:column}
 .card.blue{border-color:#2F5BEA;background:#F3F6FF}
-.num{color:#2F5BEA;font-weight:800;font-size:26px}
-.ct{font-size:32px;font-weight:800;margin-top:8px;letter-spacing:-.02em;line-height:1.35}
-.cd{font-size:26px;color:#5A6478;margin-top:12px;line-height:1.5}
+.num{color:#2F5BEA;font-weight:800;font-size:28px}
+.ct{font-size:38px;font-weight:800;margin-top:8px;letter-spacing:-.02em;line-height:1.35}
+.cd{font-size:30px;color:#5A6478;margin-top:12px;line-height:1.5}
 .band{background:#F3F6FF;border-radius:18px;padding:20px 30px;text-align:center;font-size:28px;font-weight:700}
 .band b{color:#2F5BEA}
 .shot{border:2px solid #E3E7F0;border-radius:18px;overflow:hidden;background:#F6F7FB;display:flex;align-items:center;justify-content:center}
 .shot img{display:block;width:100%;height:100%;object-fit:contain}
-.cap{font-size:24px;color:#5A6478;margin-top:10px;text-align:center}
+.cap{font-size:28px;color:#5A6478;margin-top:10px;text-align:center}
 .pill{display:inline-block;border-radius:999px;padding:6px 18px;font-size:24px;font-weight:800}
 .ok{background:#E6F6EC;color:#1E8E4E}.chk{background:#FFF4D6;color:#B07800}.no{background:#FDE7E7;color:#C83A3A}
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}.chips span{background:#F3F6FF;color:#2F5BEA;font-weight:700;font-size:24px;border-radius:999px;padding:8px 18px}
@@ -29,97 +29,86 @@ h1 em,.hl{font-style:normal;color:#2F5BEA}
 .r9 .band{margin-top:40px}
 .r9 .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:36px;flex:1;margin-bottom:26px}
 .r9 .when{align-self:flex-start;display:inline-block;background:#2F5BEA;color:#fff;border-radius:999px;padding:8px 22px;font-size:26px;font-weight:800}
-.r9 .tag{font-size:24px;font-weight:800;color:#9AA3B5;margin-top:30px}.r9 .tag+.ct{margin-top:8px}
-.r9 .card .ct{font-size:32px;line-height:1.35}
-.r9 .chg{margin-top:auto;padding-top:22px;border-top:2px dashed #DCE2F0;font-size:26px;line-height:1.5}.r9 .chg b{color:#2F5BEA}
+.r9 .tag{font-size:24px;font-weight:800;color:#9AA3B5;margin-top:30px}.r9 .tag+.r9 .card .ct{font-size:38px;line-height:1.35}
+.r9 .chg{margin-top:auto;padding-top:22px;border-top:2px dashed #DCE2F0;font-size:30px;line-height:1.5}.r9 .chg b{color:#2F5BEA}
+
+.mid{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.card .big{font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1.35;margin-top:10px}
+.card .sm{font-size:32px;color:#5A6478;line-height:1.5;margin-top:16px}
+.r9 .card .ct{font-size:36px!important}
+.r9 .chg{font-size:30px!important}
 </style></head><body>
-<section class="slide"><div style="margin:auto 0">
-<p class="eyebrow" style="text-align:left">SeSAC × Upstage AX 컨설턴트 양성과정 · DAY 6 발표</p>
-<h1 style="text-align:left;font-size:84px;margin-top:22px">과제 검토 <em>보조 에이전트</em></h1>
-<p class="sub" style="text-align:left;margin-top:28px;font-size:32px">제약 품질보증(QA) 직무 부트캠프 운영 사례 · AIRA(아이라)</p>
-</div><div class="foot"><span>엄서윤</span><span>01</span></div></section><section class="slide"><p class="eyebrow">01 · 기존에는</p>
-<h1>매일 들어오는 과제를 <em>한 명씩 직접</em> 검토</h1>
-<div style="display:grid;grid-template-columns:1fr 1fr 1.05fr;gap:30px;margin-top:40px;flex:1;min-height:0">
-  <div style="display:flex;flex-direction:column;min-height:0"><div class="shot" style="flex:1;min-height:0"><img src="img/form_hand.jpg" alt="손글씨 제출물"></div><p class="cap">손글씨로 쓴 제출물</p></div>
-  <div style="display:flex;flex-direction:column;min-height:0"><div class="shot" style="flex:1;min-height:0"><img src="img/form_typed.jpg" alt="타이핑 제출물"></div><p class="cap">타이핑한 제출물</p></div>
-  <div class="card" style="justify-content:center;gap:20px">
-    <p class="ct">7일 과정 · 매일 과제</p><p class="cd" style="margin-top:0">일탈 판단 → 영향 평가 → 원인 분석<br>→ CAPA → 기록서 개정 → 종료</p>
-    <p class="ct" style="padding-top:20px;border-top:2px dashed #DCE2F0">강사가 직접 대조</p><p class="cd" style="margin-top:0">모범답안·SOP를 옆에 두고<br>한 건씩 읽고 피드백 작성</p>
-    <p class="ct" style="padding-top:20px;border-top:2px dashed #DCE2F0">수강생 질문도 직접 답변</p>
+<section class="slide"><div class="mid"><p class="eyebrow" style="text-align:left">SeSAC × Upstage AX 컨설턴트 양성과정 · DAY 6 발표</p>
+<h1 style="text-align:left;font-size:96px;margin-top:22px">과제 검토 <em>보조 에이전트</em></h1>
+<p class="sub" style="text-align:left;margin-top:28px;font-size:36px">제약 품질보증(QA) 직무 부트캠프 · AIRA(아이라)</p></div><div class="foot"><span>엄서윤</span><span>01</span></div></section><section class="slide"><p class="eyebrow">01 · 기존 방식</p>
+<h1>매일 들어오는 과제, <em>한 명씩 직접</em> 검토</h1>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:30px;margin-top:40px;flex:1;min-height:0">
+  <div style="display:flex;flex-direction:column;min-height:0"><div class="shot" style="flex:1;min-height:0"><img src="img/form_hand.jpg" alt="손글씨 제출물"></div><p class="cap">손글씨 제출물</p></div>
+  <div style="display:flex;flex-direction:column;min-height:0"><div class="shot" style="flex:1;min-height:0"><img src="img/form_typed.jpg" alt="타이핑 제출물"></div><p class="cap">타이핑 제출물</p></div>
+  <div class="card" style="justify-content:center;gap:34px">
+    <p class="big" style="margin:0">7일 과정 · 매일 과제</p>
+    <p class="big" style="margin:0;padding-top:30px;border-top:2px dashed #DCE2F0">강사가 모범답안과<br>직접 대조</p>
+    <p class="big" style="margin:0;padding-top:30px;border-top:2px dashed #DCE2F0">피드백·질문 답변<br>직접 작성</p>
   </div>
-</div><div class="foot"><span>서명·이름은 가렸어요</span><span>02</span></div></section><section class="slide"><p class="eyebrow">02 · 불편했던 점</p>
-<h1>답은 대부분 비슷한데, <em>문제 있는 제출</em>을 찾느라 시간이 들어요</h1>
-<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:56px;flex:1">
-  <div class="card"><p class="num">01</p><p class="ct">같은 과제, 비슷한 답</p><p class="cd">모두 같은 과제를 받아서<br>답이 정해진 범위 안에 있어요.<br>검토할 포인트도 매번 거의 같아요</p></div>
-  <div class="card blue"><p class="num">02</p><p class="ct">진짜 봐야 할 건 따로 있음</p><p class="cd">제대로 안 낸 과제, 빈칸,<br>다른 수강생 답을 베낀 것을<br>한 건씩 열어서 찾아야 해요</p></div>
-  <div class="card"><p class="num">03</p><p class="ct">피드백도 반복</p><p class="cd">같은 실수에 같은 설명을<br>수강생마다 다시 적어요<br>(1건 약 30분)</p></div>
-</div>
-<div class="foot"><span>엄서윤</span><span>03</span></div></section><section class="slide"><p class="eyebrow">03 · 이렇게 개선했어요 (운영 중)</p>
-<h1>제출하면 <em>Solar가 1차 검토</em>, 관리자 화면에 표시</h1>
-<div style="display:grid;grid-template-columns:1.35fr 1fr;gap:30px;margin-top:36px;flex:1;min-height:0">
-  <div style="display:flex;flex-direction:column;gap:18px;min-height:0">
-    <div class="shot" style="flex:none"><img src="img/site_board.jpg" alt="과제 현황판" style="height:auto"></div>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;flex:1">
-      <div class="card" style="padding:22px 24px"><p class="num">① 글자 꺼내기</p><p class="cd" style="margin-top:8px;color:#1B2741">PDF·사진은<br>Document Parse로</p></div>
-      <div class="card" style="padding:22px 24px"><p class="num">② 비교·판정</p><p class="cd" style="margin-top:8px;color:#1B2741">모범답안·체크 기준<br>+ 유사도 검사</p></div>
-      <div class="card blue" style="padding:22px 24px"><p class="num">③ 초안 작성</p><p class="cd" style="margin-top:8px;color:#1B2741">피드백·질문 답변<br>초안 작성</p></div>
-    </div>
+</div><div class="foot"><span>서명·이름 가림</span><span>02</span></div></section><section class="slide"><p class="eyebrow">02 · 불편한 점</p>
+<h1>답은 비슷한데, <em>문제 있는 제출</em> 찾기에 시간 소요</h1>
+<div class="mid"><div class="g3">
+  <div class="card" style="padding:50px 44px"><p class="num">01</p><p class="big">같은 과제, 비슷한 답</p><p class="sm">검토 포인트가<br>매번 거의 같음</p></div>
+  <div class="card blue" style="padding:50px 44px"><p class="num">02</p><p class="big">진짜 봐야 할 것</p><p class="sm">빈칸 · 미완성 · 베끼기</p></div>
+  <div class="card" style="padding:50px 44px"><p class="num">03</p><p class="big">피드백 반복</p><p class="sm">같은 설명 반복 작성<br>1건 약 30분</p></div>
+</div></div><div class="foot"><span>엄서윤</span><span>03</span></div></section><section class="slide"><p class="eyebrow">03 · 개선 (운영 중)</p>
+<h1>제출 즉시 <em>Solar 1차 검토</em></h1>
+<div style="display:grid;grid-template-columns:1.25fr 1fr;gap:40px;margin-top:44px;flex:1;min-height:0">
+  <div class="shot" style="min-height:0"><img src="img/site_box.jpg" alt="AI 검토 결과와 피드백 초안"></div>
+  <div style="display:flex;flex-direction:column;gap:24px;justify-content:center">
+    <div class="card"><p class="num">① 글자 추출</p><p class="big">PDF·사진 글자 추출</p></div>
+    <div class="card"><p class="num">② 판정</p><p class="big">모범답안·기준 비교<br>+ 베끼기 검사</p></div>
+    <div class="card blue"><p class="num">③ 초안</p><p class="big">피드백 초안 작성</p></div>
   </div>
-  <div style="display:flex;flex-direction:column;min-height:0"><div class="shot" style="flex:1;min-height:0"><img src="img/site_box.jpg" alt="AI 검토 결과 상자"></div></div>
-</div><div class="foot"><span>관리자 화면 (가명 예시)</span><span>04</span></div></section><section class="slide"><p class="eyebrow">04 · 실제 운영 결과 (검증)</p>
-<h1>지난 피드백으로 기준을 만들고, <em>실제 피드백과 비교</em></h1>
-<div style="display:grid;grid-template-columns:1fr 1.1fr .85fr 1.1fr;gap:22px;margin-top:34px;height:540px">
- <div class="card" style="padding:24px"><p class="num">① 지난 피드백 읽기</p><p class="ct" style="font-size:28px">강사가 보낸 피드백 67건</p>
-  <p style="font-size:24px;line-height:1.45;background:#F6F7FB;border-radius:12px;padding:14px 16px;margin-top:12px">"제품 영향 점수는 한 번 더 검토해 보면 좋을 것 같아요! SOP 6.1.1 기준으로 보면 … Major 등급에 해당하겠네요!"</p></div>
- <div class="card" style="padding:24px"><p class="num">② 반복 포인트 → 체크 기준</p><p class="ct" style="font-size:28px">DAY 2 기준 (일부)</p>
-  <p class="cd" style="color:#1B2741;line-height:1.7;margin-top:10px">· 제품 영향 보통 20점<br>· 환경 영향 0점 (오염과 무관)<br>· 발생 빈도 5점 (1년 내 이력)<br>· 합계 25점 → Major</p></div>
- <div class="card" style="padding:24px"><p class="num">③ 새 제출에 적용</p><p class="ct" style="font-size:28px">실제 제출 36건</p>
-  <p style="margin-top:14px;font-size:26px;font-weight:700">문제없음 <span style="font-size:56px;font-weight:900;color:#1E8E4E">27</span></p>
-  <p style="font-size:26px;font-weight:700">확인 필요 <span style="font-size:56px;font-weight:900;color:#B07800">8</span></p>
-  <p style="font-size:26px;font-weight:700">재제출 권장 <span style="font-size:56px;font-weight:900;color:#C83A3A">1</span></p></div>
- <div class="card blue" style="padding:24px"><p class="num">④ 강사 실제 피드백과 비교</p><p class="ct" style="font-size:28px">내용 피드백을 쓴 9건</p>
-  <p style="font-size:26px;font-weight:700;margin-top:14px">핵심 보완점 일치</p>
-  <p style="font-size:72px;font-weight:900;color:#2F5BEA;line-height:1.05">7 / 9</p>
-  <p style="font-size:26px;font-weight:700;margin-top:14px">글 길이</p>
-  <p style="font-size:26px">AI 약 760자 → 실제 약 470자</p></div>
-</div>
-<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px">
- <div class="band" style="text-align:left;font-weight:500;font-size:24px">AI가 놓친 것 · <b>현장 관점</b><br>"기록서가 현장에서 쓰기엔 무겁다"</div>
- <div class="band" style="text-align:left;font-weight:500;font-size:24px">AI가 놓친 것 · <b>양식을 바꿔 낸 것</b><br>강사는 "왜 바꿨는지"부터 물어봄</div>
- <div class="band" style="text-align:left;font-weight:500;font-size:24px">더 엄격했던 것 · <b>재제출 권장 1건</b><br>강사는 보완 안내로 처리</div>
-</div>
-<div class="foot"><span>QA 부트캠프 10기 · 수강생 이름은 쓰지 않았어요</span><span>05</span></div></section><section class="slide"><p class="eyebrow">05 · 이번 과제에서 한 것</p>
-<h1>형식이 정해진 DAY 2는 <em>AI 없이 바로 대조</em>하는 앱으로</h1>
-<div style="display:grid;grid-template-columns:1.6fr 1fr;gap:34px;margin-top:40px;flex:1;min-height:0">
-  <div style="display:flex;flex-direction:column;min-height:0"><div class="shot" style="flex:1;min-height:0"><img src="img/app_check.jpg" alt="AIRA 판정표와 제출 점검"></div><p class="cap">제출물 3건을 한 번에 올린 결과</p></div>
-  <div style="display:flex;flex-direction:column;gap:20px">
-    <div class="card"><p class="num">왜 DAY 2인가</p><p class="cd" style="color:#1B2741;margin-top:8px">점수 3개·총점·등급만 맞추는<br>형식적인 과제라 규칙으로 대조 가능</p></div>
-    <div class="card"><p class="num">① 점수 대조</p><p class="cd" style="margin-top:8px"><span class="pill ok">충족</span> <span class="pill chk">확인 필요</span> <span class="pill no">미충족</span><br>총점 빈칸은 계산값으로 비교</p></div>
-    <div class="card blue"><p class="num">② 제출 점검 (추가)</p><p class="cd" style="color:#1B2741;margin-top:8px">빈칸 · 소견 없음 ·<br><b class="hl">다른 제출물과 겹침(베끼기 의심)</b></p></div>
+</div><div class="foot"><span>관리자 화면 (가명 예시)</span><span>04</span></div></section><section class="slide"><p class="eyebrow">04 · 운영 결과 검증</p>
+<h1>강사 <em>실제 피드백</em>과 비교</h1>
+<div class="mid"><div class="g2" style="height:600px">
+  <div class="card" style="padding:44px;justify-content:center;gap:30px">
+    <p style="font-size:36px;font-weight:700">① 지난 피드백 <b class="hl">67건</b> → 기준 수립</p>
+    <p style="font-size:36px;font-weight:700">② 실제 제출 <b class="hl">36건</b> 적용</p>
+    <p style="font-size:30px;color:#5A6478;padding-left:48px;margin-top:-14px">문제없음 27 · 확인 필요 8 · 재제출 1</p>
+    <p style="font-size:36px;font-weight:700">③ 강사 피드백 <b class="hl">9건</b>과 비교</p>
   </div>
-</div>
-<div class="foot"><span>엄서윤</span><span>06</span></div></section><section class="slide"><p class="eyebrow">시연</p>
-<h1>테스트에 없던 <em>새 제출물 3건</em>으로 돌려 볼게요</h1>
-<div style="margin-top:34px;flex:1;min-height:0;display:flex;justify-content:center">
+  <div class="card blue" style="align-items:center;justify-content:center;text-align:center">
+    <p style="font-size:38px;font-weight:800">핵심 보완점 일치</p>
+    <p style="font-size:200px;font-weight:900;color:#2F5BEA;line-height:1.05">7/9</p>
+    <p style="font-size:32px;color:#5A6478;margin-top:10px">놓친 2건: 현장 관점 · 양식 변경 제출</p>
+  </div>
+</div></div><div class="foot"><span>QA 부트캠프 10기 · 2026.12.22 ~ 12.27</span><span>05</span></div></section><section class="slide"><p class="eyebrow">05 · 이번 과제</p>
+<h1>형식이 정해진 DAY 2, <em>AI 없이 바로 대조</em></h1>
+<div class="mid" style="gap:32px">
+  <div class="shot" style="flex:none"><img src="img/app_sum.jpg" alt="AIRA 판정표" style="height:auto"></div>
+  <div class="g2">
+    <div class="card"><p class="num">① 점수 대조</p><p class="big">제품 · 환경 · 빈도 · 총점 · 등급</p></div>
+    <div class="card blue"><p class="num">② 제출 점검 (추가)</p><p class="big">빈칸 · 소견 없음 · 베끼기 의심</p></div>
+  </div>
+</div><div class="foot"><span>엄서윤</span><span>06</span></div></section><section class="slide"><p class="eyebrow">06 · 시연</p>
+<h1>새 제출물 <em>3건</em> 검토</h1>
+<p class="sub" style="font-size:30px">A 등급 오판정 · B 베끼기 · C 빈칸·소견 없음</p>
+<div style="margin-top:24px;flex:1;min-height:0;display:flex;justify-content:center">
   <video src="img/demo.mp4" controls preload="auto" style="height:100%;max-width:100%;border-radius:18px;border:2px solid #E3E7F0;background:#F6F7FB" onclick="event.stopPropagation()"></video>
-</div>
-<div class="foot"><span>kn-academy.github.io/my-agent/app/</span><span>07</span></div></section><section class="slide r9">
-<p class="eyebrow">DAY 6 발표 · 검증 결과와 로드맵</p>
+</div><div class="foot"><span>kn-academy.github.io/my-agent/app/</span><span>07</span></div></section><section class="slide r9"><p class="eyebrow">07 · 다음 단계</p>
 <h1>다음 단계 <em>로드맵</em></h1>
-<div class="band">실제 피드백과 비교 &nbsp; 핵심 보완점 <b>7/9</b> 일치 &nbsp;·&nbsp; 놓친 이유: 현장 관점·양식 변경이 기준에 없었음 → <b>기준에 추가</b></div>
+<div class="band">실제 피드백 비교 &nbsp;핵심 보완점 <b>7/9</b> 일치 &nbsp;·&nbsp; 놓친 부분(현장 관점·양식 변경) <b>기준 추가</b></div>
 <div class="cols">
   <div class="card blue"><span class="when">일주일 뒤</span>
-    <p class="tag">할 일</p><p class="ct">피드백 초안은 보완점 1개로 짧게,<br>현장 관점 기준 추가</p>
-    <p class="chg"><span class="tag" style="display:block;margin:0 0 6px">달라지는 점</span>초안을 거의 그대로 보내는 건<br>지금 <b>2/9</b> → 더 늘리기</p></div>
+    <p class="tag">할 일</p><p class="ct">피드백 초안 축소<br>+ 현장 관점 기준 추가</p>
+    <p class="chg"><span class="tag" style="display:block;margin:0 0 6px">달라지는 점</span>초안 그대로 발송 <b>2/9</b> → 확대</p></div>
   <div class="card"><span class="when">한 달 뒤</span>
-    <p class="tag">할 일</p><p class="ct">AIRA 제출 점검(빈칸·베끼기)을<br>사이트 AI 검토에 연결</p>
-    <p class="chg"><span class="tag" style="display:block;margin:0 0 6px">달라지는 점</span>제출하자마자 빈칸·베끼기 의심이<br>현황판에 바로 표시</p></div>
+    <p class="tag">할 일</p><p class="ct">제출 점검<br>(빈칸·베끼기) 사이트 연결</p>
+    <p class="chg"><span class="tag" style="display:block;margin:0 0 6px">달라지는 점</span>제출 즉시 빈칸·베끼기 의심 표시</p></div>
   <div class="card"><span class="when">세 달 뒤</span>
-    <p class="tag">할 일</p><p class="ct">다른 DAY·다른 과정까지<br>같은 방식으로 넓히기</p>
-    <p class="chg"><span class="tag" style="display:block;margin:0 0 6px">달라지는 점</span>강사는 <b>확인 필요</b> 항목만 보고<br>피드백에 집중</p></div>
+    <p class="tag">할 일</p><p class="ct">다른 DAY·다른 과정<br>확장</p>
+    <p class="chg"><span class="tag" style="display:block;margin:0 0 6px">달라지는 점</span>강사는 <b>확인 필요</b> 항목만 검토</p></div>
 </div>
-<div class="foot"><span>엄서윤</span><span>08 · 감사합니다</span></div>
-</section>
+<div class="foot"><span>엄서윤</span><span>08 · 감사합니다</span></div></section>
 <div class="pg" id="pg"></div>
 <script>
 var S=[...document.querySelectorAll('.slide')],i=Math.max(0,Math.min(S.length-1,(parseInt(location.hash.slice(1))||1)-1));
