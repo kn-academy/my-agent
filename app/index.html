@@ -427,6 +427,7 @@
     .dashboard-header h1 { font-size: 24px; }
     .sidebar-item { padding: 10px 16px; font-size: 15px; }
   }
+.chk-note{background:#FFF8E6;border:1px solid #FFE3A3;border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:13px;color:#7A5A00;line-height:1.6}
 </style>
 </head>
 <body>
@@ -958,6 +959,52 @@
       return val + '점';
     }
 
+
+    // 2026-12-29 제출 점검: 빈칸 · 소견 없음 · 베끼기 의심 (다른 제출물·모범답안과 소견 글자 겹침)
+    function opinionText(text) {
+      if (!text) return '';
+      var i = text.indexOf('[일탈에 대한 소견]');
+      return (i >= 0 ? text.slice(i + 11) : '').replace(/\s+/g, '');
+    }
+    function grams(t) { var g = {}; for (var i = 0; i + 3 <= t.length; i++) g[t.substr(i, 3)] = 1; return g; }
+    function overlapPct(a, b) {
+      var ka = Object.keys(a); if (ka.length < 10) return null;
+      var hit = 0; for (var i = 0; i < ka.length; i++) if (b[ka[i]]) hit++;
+      return Math.round(hit / ka.length * 100);
+    }
+    function checkSubmission(idx, data, stdText) {
+      var out = [];
+      var f = subFiles[idx], text = getReadableText(f);
+      if (text === null) { out.push({ level: 'no', short: '읽지 못함', msg: '파일 글자를 읽지 못함 · 직접 확인' }); return out; }
+      var blanks = [];
+      if (!data || data.product === null) blanks.push('제품');
+      if (!data || data.env === null) blanks.push('환경');
+      if (!data || data.freq === null) blanks.push('빈도');
+      if (!data || !data.grade) blanks.push('등급');
+      if (blanks.length) out.push({ level: 'no', short: '빈칸 ' + blanks.length + '개', msg: '빈칸 ' + blanks.length + '개 (' + blanks.join(', ') + ')' });
+      var op = opinionText(text);
+      if (op.length < 30) out.push({ level: 'no', short: '소견 없음', msg: '소견이 비어 있음' });
+      else {
+        var mine = grams(op);
+        for (var j = 0; j < subFiles.length; j++) {
+          if (j === idx) continue;
+          var ot = opinionText(getReadableText(subFiles[j]));
+          if (ot.length < 30) continue;
+          var p = overlapPct(mine, grams(ot));
+          if (p !== null && p >= 60) out.push({ level: 'check', short: '베끼기 의심 ' + p + '%', msg: subFiles[j].name + '와 소견 ' + p + '% 겹침 · 베끼기 의심' });
+        }
+        var sp = overlapPct(mine, grams(opinionText(stdText)));
+        if (sp !== null && sp >= 60) out.push({ level: 'check', short: '모범답안 겹침 ' + sp + '%', msg: '모범답안과 소견 ' + sp + '% 겹침 · 베끼기 의심' });
+      }
+      return out;
+    }
+    function checkBadge(list) {
+      var b = document.createElement('span');
+      b.className = 'badge ' + (!list.length ? 'badge--ok' : list.some(function (x) { return x.level === 'no'; }) ? 'badge--no' : 'badge--check');
+      b.textContent = !list.length ? '이상 없음' : list.map(function (x) { return x.short; }).join(' · ');
+      return b;
+    }
+
     function renderJudgmentTables() {
       var flowSection = document.getElementById('review-flow-section');
       if (!flowSection) return;
@@ -1003,7 +1050,7 @@
       summaryTable.style.marginBottom = '28px';
       var summaryHead = document.createElement('thead');
       var summaryHeadTr = document.createElement('tr');
-      ['제출물', '제품', '환경', '빈도', '총점', '등급'].forEach(function (label) {
+      ['제출물', '제품', '환경', '빈도', '총점', '등급', '제출 점검'].forEach(function (label) {
         var th = document.createElement('th');
         th.scope = 'col';
         th.textContent = label;
@@ -1080,6 +1127,7 @@
           tdStatus.appendChild(badge);
           summaryTr.appendChild(tdStatus);
         }
+        var tdChk = document.createElement('td'); tdChk.appendChild(checkBadge(checkSubmission(si, subData, stdText))); summaryTr.appendChild(tdChk);
         summaryBody.appendChild(summaryTr);
       }
       fragment.appendChild(summaryTable);
@@ -1097,6 +1145,8 @@
         caption.style.color = 'var(--navy)';
         caption.textContent = subFile.name;
         fragment.appendChild(caption);
+        var chk = checkSubmission(si, subData, stdText);
+        if (chk.length) { var nb = document.createElement('div'); nb.className = 'chk-note'; chk.forEach(function (x) { var p = document.createElement('p'); p.textContent = (x.level === 'no' ? '⚠️ ' : '🔍 ') + x.msg; nb.appendChild(p); }); fragment.appendChild(nb); }
 
         var tableEl = document.createElement('table');
         tableEl.className = 'judge';
