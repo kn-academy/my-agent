@@ -82,16 +82,19 @@ h1 em,.hl{font-style:normal;color:#2F5BEA}
     <p style="font-size:32px;color:#5A6478;margin-top:10px">놓친 2건: 현장 관점 · 양식 변경 제출</p>
   </div>
 </div></div><div class="foot"><span>QA 부트캠프 10기 · 2026.12.22 ~ 12.27</span><span>05</span></div></section><section class="slide"><p class="eyebrow">05 · 이번 과제</p>
-<h1>형식이 정해진 DAY 2, <em>AI 없이 바로 대조</em></h1>
-<div class="mid" style="gap:28px;margin-top:30px">
-  <div class="shot" style="flex:none;height:470px"><img src="img/app_sum.jpg" alt="AIRA 판정표"></div>
-  <div class="g2">
-    <div class="card"><p class="num">① 점수 대조</p><p class="big" style="font-size:34px">제품 · 환경 · 빈도 · 총점 · 등급<br>표기 흔들림도 인식 ("없음", "Major(중요)")</p></div>
-    <div class="card blue"><p class="num">② 제출 점검 (추가)</p><p class="big" style="font-size:34px">빈칸 · 소견 없음 · 베끼기 의심<br>총점 계산 오류 · 소견·체크 불일치</p></div>
+<h1>제출 양식 PDF를 <em>그대로 읽고 대조</em></h1>
+<div style="display:grid;grid-template-columns:1.5fr 1fr;gap:32px;margin-top:36px;flex:1;min-height:0">
+  <div class="shot" style="min-height:0"><img src="img/app_pdf.jpg" alt="PDF에서 읽은 칸과 판정"></div>
+  <div style="display:flex;flex-direction:column;gap:20px;justify-content:center">
+    <div class="card"><p class="num">① PDF 판독</p><p class="big" style="font-size:32px">체크한 칸 자동 인식<br>(손글씨 · 타이핑 모두)</p></div>
+    <div class="card"><p class="num">② 점수 대조</p><p class="big" style="font-size:32px">제품 · 환경 · 빈도 · 총점 · 등급</p></div>
+    <div class="card blue"><p class="num">③ 제출 점검</p><p class="big" style="font-size:32px">빈칸 · 계산 오류 · 베끼기 의심</p></div>
   </div>
-</div><div class="foot"><span>엄서윤</span><span>06</span></div></section><section class="slide"><p class="eyebrow">06 · 시연</p>
-<h1>새 제출물 <em>4건</em> 검토</h1>
-<p class="sub" style="font-size:30px">A 등급 오판정 · B 베끼기 · C 빈칸·소견 없음 · D 계산 오류·소견 불일치</p>
+</div>
+<div class="band" style="margin-top:22px">실제 제출 PDF <b>21건</b> → <b>15건</b> 자동 판독 · 학생이 적은 총점과 <b>9/9</b> 일치 · 나머지는 "읽지 못함" 표시</div>
+<div class="foot"><span>엄서윤</span><span>06</span></div></section><section class="slide"><p class="eyebrow">06 · 시연</p>
+<h1>실제 양식 PDF <em>4건</em> 검토</h1>
+<p class="sub" style="font-size:30px">A 손글씨 · B 제품 점수 오판정 · C 빈칸 · D 계산 오류·베끼기</p>
 <div style="margin-top:24px;flex:1;min-height:0;display:flex;justify-content:center">
   <video src="img/demo.mp4" controls preload="auto" style="height:100%;max-width:100%;border-radius:18px;border:2px solid #E3E7F0;background:#F6F7FB" onclick="event.stopPropagation()"></video>
 </div><div class="foot"><span>kn-academy.github.io/my-agent/app/</span><span>07</span></div></section><section class="slide r9"><p class="eyebrow">07 · 다음 단계</p>
